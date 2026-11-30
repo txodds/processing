@@ -21,6 +21,10 @@ For CSV, TSV or XLSX, use a header row with `market` (name or ID), `marketTypeId
 
 The helper matches exact IDs first, then normalised names within the supplied sport, or across supported sports if unspecified. If the helper returns multiple candidates or no candidate, use the original context to confirm a specific ID or show the uncertainty. Preserve periods, team variants and market qualifiers. A similar name is a lead to verify.
 
+## Robot handler source
+
+The helper reads [`robots/handlers.json`](https://github.com/txodds/alps-market-catalogue/blob/main/robots/handlers.json) from the same `txodds/alps-market-catalogue` revision as the sport data. The catalogue’s [export workflow](https://github.com/txodds/alps-market-catalogue/blob/main/.github/workflows/handlers-export.yml) extracts the V2 handler maps from the `ng-dev` and `ng-prod` branches of `txodds/AHCRobots`. The helper uses those branch names as keys in the export and only needs access to the catalogue repository. The export records its generation time and the source commit for each AHCRobots branch.
+
 ## Report the evidence
 
 - Give counts from the input rows and list the market → SOT pairs. Use `marketFinderBySport` for a single comma-separated line of unique SOTs per sport. Return just those lines if the user asks for paste-ready input only.
