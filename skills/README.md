@@ -7,6 +7,7 @@ Claude Code skills shared across the team.
 | Skill | What it does |
 |---|---|
 | [`alps-market-explain`](./alps-market-explain/SKILL.md) | Explains one Alps market from [alps-market-catalogue](https://github.com/txodds/alps-market-catalogue): what it is, how it settles, its TX config and whether the robot maps it. |
+| [`processing-release-notes`](./processing-release-notes/SKILL.md) | Drafts Jira release notes for TXPricing, Elite Vision and Internal Tools using Jira, GitHub and deployment evidence. |
 
 ## Adding a skill
 
