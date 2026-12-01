@@ -46,7 +46,7 @@ See the [Claude Code skills docs](https://docs.claude.com/en/docs/claude-code/sk
 
 ## Using a skill
 
-Symlink the skill folder into your personal or project skills directory so updates arrive with a `git pull`. From the repo root:
+Symlink the skill folder into your personal or project skills directory so updates arrive with a `git pull`. The ALPS market skills use the lookup in `skills/_shared/` from this checkout. From the repo root:
 
 ```sh
 # available in every project

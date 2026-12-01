@@ -13,7 +13,7 @@ Explains one market from [txodds/alps-market-catalogue](https://github.com/txodd
 ${CLAUDE_SKILL_DIR}/market-lookup.sh <market type ID or name> [sport]
 ```
 
-Always use the script; do not fetch or read the catalogue files directly (see [Why a script](#why-a-script)). It reads `main` of the catalogue repo through `gh`, which needs to be authenticated with access to it. Each match is one JSON object: the catalogue market plus `sport`, `sourceDoc` (upstream Markdown) and `robotMapping` (per market type ID, whether `ng-dev` / `ng-prod` of AHCRobots has a handler, as of `handlersGeneratedAt`).
+Always use the script; do not fetch or read the catalogue files directly (see [Why a script](#why-a-script)). It uses Python 3.9+ and the shared ALPS lookup to read a snapshot of `main` through authenticated `gh`. Each match is one JSON object: the catalogue market plus `sport`, `sourceDoc` (upstream Markdown) and `robotMapping` (per market type ID, whether `ng-dev` / `ng-prod` of AHCRobots has a handler, as of `handlersGeneratedAt`).
 
 - Several matches: list them (sport, name, market type IDs) and ask which one, unless the question already picks one out.
 - No match: say so and try a shorter name fragment or the other sports before giving up. Do not invent a market.

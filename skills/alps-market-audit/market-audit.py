@@ -9,17 +9,13 @@ import subprocess
 import sys
 from collections import defaultdict
 from pathlib import Path
-from urllib.parse import quote
 
 
-REPO = "txodds/alps-market-catalogue"
-HANDLER_MAPS = {
-    "soccer": "soccerHandlers",
-    "basketball": "basketballHandlers",
-    "american-football": "usfootballHandlers",
-    "cricket": None,
-}
-BRANCHES = ("ng-dev", "ng-prod")
+# Resolve the repository path when the skill directory is installed via symlink.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "_shared"))
+from alps_market_lookup import BRANCHES, REPO, SPORTS, Catalogue
+
+
 QUERY_COLUMNS = ("market", "markettypeid", "market type id", "mtid", "name", "market name")
 
 
@@ -89,7 +85,7 @@ def read_mapping(path):
     try:
         for sheet in workbook:
             sport = sport_key(re.sub(r"\s+planned$", "", sheet.title, flags=re.IGNORECASE))
-            if sport not in HANDLER_MAPS:
+            if sport not in SPORTS:
                 continue
             rows = iter(sheet.values)
             headers = [name_key(value) for value in next(rows, ())]
@@ -112,55 +108,32 @@ def read_mapping(path):
     return index, set(sheets)
 
 
-class Catalogue:
-    def __init__(self, directory, ref):
-        self.directory = directory
-        self.revision = None
-        if directory is None:
-            revision = subprocess.check_output(
-                ["gh", "api", f"repos/{REPO}/commits/{quote(ref, safe='')}"], text=True,
-            )
-            self.revision = json.loads(revision)["sha"]
-        self.ids = defaultdict(list)
-        self.names = defaultdict(list)
-
-    def read(self, path):
-        if self.directory is not None:
-            return json.loads((self.directory / path).read_text(encoding="utf-8"))
-        return json.loads(subprocess.check_output([
-            "gh", "api", "-H", "Accept: application/vnd.github.raw+json",
-            f"repos/{REPO}/contents/{path}?ref={self.revision}",
-        ], text=True))
-
-    def load(self, sports):
-        for sport in sports:
-            for market in self.read(f"catalogue/{sport}.json")["markets"]:
-                if (market.get("txTracking") or {}).get("removedAt"):
-                    continue
-                for mtid in market["marketTypeIds"]:
-                    self.ids[sport, mtid.upper()].append((sport, market, [mtid]))
-                self.names[sport, name_key(market["name"])].append((sport, market, market["marketTypeIds"]))
-
-    def candidates(self, query, sports):
-        ids = [match for sport in sports for match in self.ids[sport, query.upper()]]
-        return ids or [match for sport in sports for match in self.names[sport, name_key(query)]]
+def index_markets(catalogue, sports):
+    ids = defaultdict(list)
+    names = defaultdict(list)
+    for sport in sports:
+        for market in catalogue.read_sport(sport)["markets"]:
+            if (market.get("txTracking") or {}).get("removedAt"):
+                continue
+            for mtid in market["marketTypeIds"]:
+                ids[sport, mtid.upper()].append((sport, market, [mtid]))
+            names[sport, name_key(market["name"])].append((sport, market, market["marketTypeIds"]))
+    return ids, names
 
 
 def audit(catalogue, requests, mapping):
-    sports = list(HANDLER_MAPS)
-    catalogue.load(sports if any(not sport for _, sport, _ in requests)
-                   else list(dict.fromkeys(sport for _, sport, _ in requests)))
-    export = catalogue.read("robots/handlers.json")
-    handler_ids = {
-        (branch, key): {entry["id"]: entry["line"] for entry in entries}
-        for branch, maps in export["branches"].items()
-        for key, entries in maps.items()
-    }
+    requested_sports = list(dict.fromkeys(sport for _, sport, _ in requests))
+    ids_by_sport, names = index_markets(catalogue, SPORTS if "" in requested_sports else requested_sports)
     sots = defaultdict(dict)
+    market_finder_sots = defaultdict(dict)
     results = []
     for query, sport, row in requests:
-        item = {"input": query, "inputSport": sport or None, "inputRow": row}
-        matches = catalogue.candidates(query, [sport] if sport else sports)
+        item = {"input": query, "inputSport": sport or None, "inputRow": row, "state": None}
+        search_sports = (sport,) if sport else SPORTS
+        matches = [match for search_sport in search_sports for match in ids_by_sport[search_sport, query.upper()]]
+        if not matches:
+            key = name_key(query)
+            matches = [match for search_sport in search_sports for match in names[search_sport, key]]
         if len(matches) != 1:
             item["status"] = "ambiguous" if matches else "not_found"
             item["candidates"] = [
@@ -170,18 +143,12 @@ def audit(catalogue, requests, mapping):
         else:
             sport, market, ids = matches[0]
             sot = clean((market.get("txMetadata") or {}).get("sot")) or None
+            state = (market.get("status") or {}).get("state")
             item.update(
                 status="with_sot" if sot else "missing_sot", sport=sport, name=market["name"],
-                marketTypeIds=ids, sot=sot, cataloguePath=f"catalogue/{sport}.json",
+                marketTypeIds=ids, sot=sot, state=state, cataloguePath=f"catalogue/{sport}.json",
             )
-            key = HANDLER_MAPS[sport]
-            item["handlers"] = {
-                mtid: {
-                    branch: {"present": mtid in handler_ids[branch, key], "line": handler_ids[branch, key].get(mtid)}
-                    if (branch, key) in handler_ids else None
-                    for branch in BRANCHES
-                } for mtid in ids
-            }
+            item["handlers"] = catalogue.handlers_for(sport, ids, BRANCHES)
             if mapping is not None:
                 index, covered_sports = mapping
                 workbook_rows = {
@@ -194,15 +161,17 @@ def audit(catalogue, requests, mapping):
                 }
             if sot:
                 sots[sport][sot] = None
+                if state == "active":
+                    market_finder_sots[sport][sot] = None
         results.append(item)
 
     counts = {status: sum(item["status"] == status for item in results)
               for status in ("with_sot", "missing_sot", "not_found", "ambiguous")}
     return {
         "total": len(results), "counts": counts,
-        "handlerProvenance": export["provenance"],
+        "handlerProvenance": catalogue.handler_provenance,
         "sotsBySport": {sport: list(values) for sport, values in sots.items()},
-        "marketFinderBySport": {sport: ",".join(values) for sport, values in sots.items()},
+        "marketFinderBySport": {sport: ",".join(values) for sport, values in market_finder_sots.items()},
         "results": results,
     }
 
@@ -226,8 +195,8 @@ def main():
             requests.extend(read_priority(args.input, args.input_sheet))
         requests = [(query.strip(), sport_key(sport or args.sport), row) for query, sport, row in requests]
         for sport in {sport for _, sport, _ in requests} | {sport_key(args.sport)}:
-            if sport and sport not in HANDLER_MAPS:
-                raise ValueError(f"unknown sport {sport!r}; use " + ", ".join(HANDLER_MAPS))
+            if sport and sport not in SPORTS:
+                raise ValueError(f"unknown sport {sport!r}; use " + ", ".join(SPORTS))
         if not requests:
             raise ValueError("provide at least one market")
         mapping = read_mapping(args.mapping_workbook) if args.mapping_workbook else None

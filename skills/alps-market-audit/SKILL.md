@@ -9,7 +9,7 @@ Use the [ALPS market catalogue](https://github.com/txodds/alps-market-catalogue)
 
 ## Resolve the list
 
-Use the batch helper beside this file (in Claude Code, `${CLAUDE_SKILL_DIR}/market-audit.py`). It loads each relevant sport and the handler export once at the same catalogue commit via authenticated `gh`. Use `--ref` for a historical revision or `--catalogue-dir` for an existing local snapshot. It requires Python 3.9+ and, for XLSX only, `openpyxl` in that Python environment.
+Use the batch helper beside this file (in Claude Code, `${CLAUDE_SKILL_DIR}/market-audit.py`). It loads each relevant sport and the handler export once at the same catalogue commit via authenticated `gh`. Use `--ref` for a historical revision or `--catalogue-dir` for an existing local snapshot. It uses the repository’s shared ALPS lookup and requires Python 3.9+. To read XLSX, use a Python environment with `openpyxl`.
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/market-audit.py" --sport soccer MATCH_1X2 "MATCH 1X2 - EXTRA TIME"
@@ -27,7 +27,7 @@ The helper reads [`robots/handlers.json`](https://github.com/txodds/alps-market-
 
 ## Report the evidence
 
-- Give counts from the input rows and list the market → SOT pairs. Use `marketFinderBySport` for a single comma-separated line of unique SOTs per sport. Return just those lines if the user asks for paste-ready input only.
+- Give counts from the input rows and list the market → SOT pairs. Each result includes the catalogue lifecycle `state` when resolved. The `marketFinderBySport` lines contain unique SOTs from `active` markets only. Report non-active markets with their state when relevant. If asked for paste-ready input only, provide those lines or say there are no active SOTs to paste.
 - For pending rows, distinguish a matched market with empty `txMetadata.sot` from an ambiguous or missing match among current catalogue entries. Cite the catalogue revision and market IDs.
 - If a mapping workbook was supplied, cite the file, sheet and row. An empty SOT cell, no matching `mtid` on the supplied sport sheets and no sport sheet are different findings. The helper checks the regular and Planned sheets. If a workbook value differs, mention both values and use the catalogue for the Market Finder list. Verify renamed entries separately before treating them as matches.
 - Report handler presence by ID on `ng-dev` and `ng-prod` only when asked or when relevant to a gap. Cite `handlerProvenance` for the export date and source refs. A null branch result means no handler map was available for that sport and branch. Branch presence establishes the exported V2 handler's presence at that ref. Deployment and price visibility require separate evidence.
