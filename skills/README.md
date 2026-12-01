@@ -7,6 +7,7 @@ Claude Code skills shared across the team.
 | Skill | What it does |
 |---|---|
 | [`alps-market-explain`](./alps-market-explain/SKILL.md) | Explains one Alps market from [alps-market-catalogue](https://github.com/txodds/alps-market-catalogue): what it is, how it settles, its TX config and whether the robot maps it. |
+| [`alps-market-audit`](./alps-market-audit/SKILL.md) | Audits a batch of ALPS markets for SOTs, workbook mappings and robot handlers, and prepares SOT lists for Fusion Market Finder. |
 
 ## Adding a skill
 
@@ -45,7 +46,7 @@ See the [Claude Code skills docs](https://docs.claude.com/en/docs/claude-code/sk
 
 ## Using a skill
 
-Symlink the skill folder into your personal or project skills directory so updates arrive with a `git pull`. From the repo root:
+Symlink the skill folder into your personal or project skills directory so updates arrive with a `git pull`. The ALPS market skills use the lookup in `skills/_shared/` from this checkout. From the repo root:
 
 ```sh
 # available in every project
