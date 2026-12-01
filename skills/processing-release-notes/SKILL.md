@@ -28,7 +28,7 @@ Review all three release lines unless the user selects specific ones. Produce dr
 
 ## Format the result
 
-Write in British English. Use existing Jira naming and date conventions, and keep exact component versions in the description. For Internal Tools, reuse an existing release series if present. If it has no established name or tag, propose `Internal Tools Release — DD/MM/YY` and give each component's SHA or artifact revision separately.
+Write in British English. Use existing Jira naming and date conventions, and keep exact component versions in the description. For Internal Tools, reuse an existing release series if present. If it has no established name or tag, propose `Internal Tools Release: DD/MM/YY` and give each component's SHA or artifact revision separately.
 
 Use this block for every release with a supported delta:
 

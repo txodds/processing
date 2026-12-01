@@ -5,7 +5,7 @@ Start with the Jira release and issue list for the PT project. Compare deployed 
 ## TXPricing
 
 - GitHub [releases](https://github.com/txodds/txpricing/releases) identify build tags. The [CI/CD workflow](https://github.com/txodds/txpricing/blob/main/.github/workflows/cicd.yml) handles Dev and UAT. Check the rollout and later rollback steps before reporting a UAT version.
-- For production, use [Deploy Release](https://github.com/txodds/txpricing/actions/workflows/manual-deploy.yml). Verify both the version and the `prod` input in the run. The workflow updates `argocd/prod/txpricing-prod-deployment.yaml` and waits for the expected version and health. Manifest history records promotion intent and helps locate runs. A current runtime version confirms what's running now and needs a dated record for historical claims.
+- For production, use [Deploy Release](https://github.com/txodds/txpricing/actions/workflows/manual-deploy.yml). Verify the `version` input and confirm that `environment` is `prod`. The workflow updates `argocd/prod/txpricing-prod-deployment.yaml` and waits for the expected version and health. Manifest history records promotion intent and helps locate runs. A current runtime version confirms what's running now and needs a dated record for historical claims.
 - Use wording such as `TXPricing Release: Version 1.0.326. 17/11/26` when it matches the release series. Keep the `v` prefix when referring to Git tags.
 
 ## Elite Vision
