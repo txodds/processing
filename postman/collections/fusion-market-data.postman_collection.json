@@ -1,0 +1,169 @@
+{
+  "info": {
+    "_postman_id": "57d3a861-0e7a-4950-8df2-f7be63277995",
+    "name": "Fusion Market Data – Postman Collection",
+    "description": "This Postman collection provides reusable requests for querying Fusion market data across DEV (Robotest), UAT and PROD for Soccer, Basketball and US Football.\n\n## Setup\n\n1. Import this collection from `postman/collections/` and the matching environment from `postman/environments/` (`fusion-dev`, `fusion-uat` or `fusion-prod`).\n2. Select that environment in Postman.\n3. Fill in `member-username` and `member-password` locally. They are blank in the repo and must not be committed.\n4. Select a request and click Send.\n\n## Available Requests\n\n- GET Soccer Markets\n- GET Basketball Markets\n- GET US Football Markets\n\n## Environment Variables\n\nSet per environment in the matching environment file (`fusion-dev`, `fusion-uat` or `fusion-prod`):\n\n- `fusionBaseUrl` – Fusion endpoint (prefilled)\n- `bookmaker` – bookmaker for that environment (prefilled)\n- `soccerSuperOddsType`, `basketballSuperOddsType`, `usFootballSuperOddsType` – market filter per sport (prefilled; change it in your Postman environment to query other markets)\n- `member-username`, `member-password` – Basic Auth credentials (blank; enter your own locally and do not commit them)\n\n## Collection Variables\n\nShared by all requests. Defaults are in the collection's Variables tab:\n\n- `extraFields` – extra market fields returned by Fusion\n- `inRunning` – in-running market filter\n- `Ts` – start timestamp; `0` requests the initial market context\n\n## Notes\n\n- The `/markets` endpoint uses Server-Sent Events (SSE).\n- Market availability depends on the environment, bookmaker, sport and available fixtures.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "41310290"
+  },
+  "item": [
+    {
+      "name": "GET Soccer Markets",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{fusionBaseUrl}}/markets?Bookmaker={{bookmaker}}&ExtraFields={{extraFields}}&SuperOddsType={{soccerSuperOddsType}}&Sport=soccer&InRunning={{inRunning}}&Ts={{Ts}}",
+          "host": [
+            "{{fusionBaseUrl}}"
+          ],
+          "path": [
+            "markets"
+          ],
+          "query": [
+            {
+              "key": "Bookmaker",
+              "value": "{{bookmaker}}"
+            },
+            {
+              "key": "ExtraFields",
+              "value": "{{extraFields}}"
+            },
+            {
+              "key": "SuperOddsType",
+              "value": "{{soccerSuperOddsType}}"
+            },
+            {
+              "key": "Sport",
+              "value": "soccer"
+            },
+            {
+              "key": "InRunning",
+              "value": "{{inRunning}}"
+            },
+            {
+              "key": "Ts",
+              "value": "{{Ts}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET US Football Markets",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{fusionBaseUrl}}/markets?Bookmaker={{bookmaker}}&ExtraFields={{extraFields}}&SuperOddsType={{usFootballSuperOddsType}}&Sport=us+football&InRunning={{inRunning}}&Ts={{Ts}}",
+          "host": [
+            "{{fusionBaseUrl}}"
+          ],
+          "path": [
+            "markets"
+          ],
+          "query": [
+            {
+              "key": "Bookmaker",
+              "value": "{{bookmaker}}"
+            },
+            {
+              "key": "ExtraFields",
+              "value": "{{extraFields}}"
+            },
+            {
+              "key": "SuperOddsType",
+              "value": "{{usFootballSuperOddsType}}"
+            },
+            {
+              "key": "Sport",
+              "value": "us+football"
+            },
+            {
+              "key": "InRunning",
+              "value": "{{inRunning}}"
+            },
+            {
+              "key": "Ts",
+              "value": "{{Ts}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET Basketball Markets",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{fusionBaseUrl}}/markets?Bookmaker={{bookmaker}}&ExtraFields={{extraFields}}&SuperOddsType={{basketballSuperOddsType}}&Sport=basketball&InRunning={{inRunning}}&Ts={{Ts}}",
+          "host": [
+            "{{fusionBaseUrl}}"
+          ],
+          "path": [
+            "markets"
+          ],
+          "query": [
+            {
+              "key": "Bookmaker",
+              "value": "{{bookmaker}}"
+            },
+            {
+              "key": "ExtraFields",
+              "value": "{{extraFields}}"
+            },
+            {
+              "key": "SuperOddsType",
+              "value": "{{basketballSuperOddsType}}"
+            },
+            {
+              "key": "Sport",
+              "value": "basketball"
+            },
+            {
+              "key": "InRunning",
+              "value": "{{inRunning}}"
+            },
+            {
+              "key": "Ts",
+              "value": "{{Ts}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{member-username}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{member-password}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "extraFields",
+      "value": "Bookmaker,Participant1,Participant2,FixtureId,MarketPeriod"
+    },
+    {
+      "key": "inRunning",
+      "value": "all"
+    },
+    {
+      "key": "Ts",
+      "value": "0"
+    }
+  ]
+}
